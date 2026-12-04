@@ -695,5 +695,38 @@
     "due": "—",
     "note": "새 파일로 저장(원본 그대로) · 재필님 확인 → 원본에 합칠지 결정\n2026-12-05 김재필 열람 확인.",
     "turn": "재필님"
+  },
+  {
+    "id": "CC-20261205-DESIGN-01",
+    "area": "PNP",
+    "status": "check",
+    "today": true,
+    "title": "e스포츠 사업부 Management Process PPT 템플릿",
+    "who": "C.C",
+    "due": "—",
+    "turn": "재필님",
+    "note": "PNP 기존 디자인 기준 19장 템플릿 저장 · 재필님 PowerPoint 확인"
+  },
+  {
+    "id": "CC-20261205-DESIGN-02",
+    "area": "개인",
+    "status": "check",
+    "today": true,
+    "title": "굿노트 템플릿 (아이패드 가로·펜슬용)",
+    "who": "C.C",
+    "due": "—",
+    "turn": "재필님",
+    "note": "개인차트 2장 서식·바디차트 시안 저장 · 재필님 확인 → 재평가·운동 일지 서식 이어서"
+  },
+  {
+    "id": "CC-20261205-DESIGN-03",
+    "area": "개인",
+    "status": "check",
+    "today": true,
+    "title": "개인차트 업데이트 확인 구조",
+    "who": "C.C",
+    "due": "—",
+    "turn": "재필님",
+    "note": "요청할 때마다 차트 항목 변경 확인·서식 갱신, 굿노트 차트 → 개인차트 반영 · 바뀐 점은 건수만 공유"
   }
 ]

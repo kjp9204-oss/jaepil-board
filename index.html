@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>재필 전광판</title>
+<link rel="stylesheet" href="worklog.css">
+<script defer src="worklog.js"></script>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
@@ -124,6 +126,34 @@ button.stat:focus-visible,select:focus-visible,.theme:focus-visible,.text-button
 .chart-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .chart-dialog [role="alert"]{color:var(--r)}
 .chart-dialog [hidden]{display:none}
+#workspace:not(.home-mode) :is(#homeSections,#deviceWorklog,#contactTools){display:none}
+#workspace.home-mode{display:flex;flex-direction:column;gap:16px}
+.home-nav{display:flex;gap:12px;flex-wrap:wrap}
+.home-nav a{color:var(--ink);font-size:14px;font-weight:700;text-underline-offset:4px}
+#deviceWorklog,#contactTools{scroll-margin-top:86px}
+#contactTools{border-top:1px solid var(--line);padding-top:18px}
+.directory-head,.directory-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.directory-head{justify-content:space-between;margin-bottom:12px}
+.directory-head h2{font-size:20px;letter-spacing:-.03em}
+#contactCount,.contact-device-count,.contact-meta,.contact-route-label{font-size:13px;color:var(--muted)}
+.directory-controls input,.directory-controls select{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;font:inherit;padding:8px 12px;min-height:42px}
+.directory-controls input{flex:1 1 200px;min-width:0}
+.directory-controls label{font-size:14px}
+.directory-controls select{margin-left:6px}
+.directory-controls :focus-visible,.home-nav a:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.contact-section+.contact-section{margin-top:24px}
+.contact-section h3{font-size:17px;margin:0 0 8px}
+.contact-device-count{margin-left:8px;font-weight:400}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,285px),1fr));gap:9px}
+.contact-card{min-width:0;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.contact-card h4{font-size:16px;margin:3px 0}
+.contact-card p{font-size:14px}
+.contact-route{border-top:1px solid var(--line);margin-top:9px;padding-top:8px}
+.contact-route-label{margin-right:6px;font-weight:700}
+.contact-section .home-sched{margin-top:10px}
+.contact-section .home-sched summary{cursor:pointer;font-size:14px;font-weight:700}
+.receipt-mark{font-weight:700;color:var(--ink)}
+.stat small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -138,11 +168,11 @@ button.stat:focus-visible,select:focus-visible,.theme:focus-visible,.text-button
 <section class="stats" aria-label="요약">
   <button class="stat" data-stat="today" type="button"><p>오늘 할 일</p><strong id="s-today">—</strong></button>
   <button class="stat" data-stat="done" type="button"><p>완료 목록</p><strong id="s-done" style="color:var(--g)">—</strong></button>
-  <button class="stat" data-stat="check" type="button"><p>확인 필요</p><strong id="s-doing">—</strong></button>
+  <button class="stat" data-stat="check" type="button"><p>확인 필요</p><strong id="s-doing">—</strong><small>미열람 업무</small></button>
   <button class="stat" data-stat="sched" type="button"><p>오늘·내일 일정</p><strong id="s-sched">—</strong></button>
 </section>
 <nav class="tabs" aria-label="보기">
-  <button data-tab="home" aria-pressed="true">HOME<span class="n" id="n-home"></span></button>
+  <button data-tab="home" aria-pressed="true">HOME · 업무 기록<span class="n" id="n-home" hidden></span></button>
   <button data-tab="all" aria-pressed="false">전체<span class="n" id="n-all"></span></button>
   <button data-tab="done" aria-pressed="false">완료 목록<span class="n" id="n-done"></span></button>
   <button data-tab="PNP" aria-pressed="false">PNP·이스포츠<span class="n" id="n-PNP"></span></button>
@@ -152,8 +182,18 @@ button.stat:focus-visible,select:focus-visible,.theme:focus-visible,.text-button
   <button data-tab="docs" aria-pressed="false">자료<span class="n" id="n-docs"></span></button>
 </nav>
 <div class="search"><label for="q" class="sr" style="position:absolute;left:-9999px">업무 찾기</label><input id="q" type="search" placeholder="업무 찾기 — 제목·업무 ID" autocomplete="off"></div>
-<div class="filter-row" aria-label="업무 필터"><label class="sr" for="statusFilter">상태 보기</label><select id="statusFilter"><option value="open">미완료</option><option value="all">모든 상태</option><option value="todo">할 일</option><option value="check">확인 필요</option><option value="hold">보류</option><option value="done">완료</option></select><label class="sr" for="turnFilter">차례 보기</label><select id="turnFilter"><option value="all">모든 차례</option><option>재필님</option><option>C.C</option><option>를르슈</option><option>Codex</option></select><button id="resetFilters" type="button">필터 초기화</button><span class="sr" id="filterHint">제목을 선택해 상세 확인</span><span class="count"><span id="list-title">전체 업무</span> · <span id="result-count" aria-live="polite">불러오는 중</span></span></div>
-<main id="workspace" aria-label="업무 조회">
+<div class="filter-row" aria-label="업무 필터"><label class="sr" for="statusFilter">상태 보기</label><select id="statusFilter"><option value="open">미완료</option><option value="all">모든 상태</option><option value="todo">할 일</option><option value="unread">확인 필요 · 미열람</option><option value="check">확인 필요 전체</option><option value="hold">보류</option><option value="done">완료</option></select><label class="sr" for="turnFilter">차례 보기</label><select id="turnFilter"><option value="all">모든 차례</option><option>재필님</option><option>C.C</option><option>를르슈</option><option>Codex</option></select><button id="resetFilters" type="button">필터 초기화</button><span class="sr" id="filterHint">제목을 선택해 상세 확인</span><span class="count"><span id="list-title">전체 업무</span> · <span id="result-count" aria-live="polite">불러오는 중</span></span></div>
+<main class="home-mode" id="workspace" aria-label="업무 조회">
+  <nav id="homeSections" class="home-nav" aria-label="HOME 바로가기"><a href="#deviceWorklog">기기별 업무 기록</a><a href="#contactTools">담당 대화 찾기</a></nav>
+  <div id="deviceWorklog"></div>
+  <section id="contactTools" aria-labelledby="contactTitle">
+    <div class="directory-head"><h2 id="contactTitle">담당 대화 찾기</h2><span id="contactCount" role="status"></span></div>
+    <div class="directory-controls">
+      <label class="sr" for="contactQuery">담당 대화 검색</label>
+      <input id="contactQuery" type="search" placeholder="대화 이름, 업무 또는 담당 역할" autocomplete="off" aria-controls="left">
+      <label for="contactDevice">기기<select id="contactDevice" aria-controls="left"><option value="">전체</option></select></label>
+    </div>
+  </section>
   <div id="left" role="region" aria-label="업무 목록"></div>
   <aside class="detail empty" id="detail" aria-label="업무 상세" aria-live="polite"><p style="color:var(--muted)">왼쪽에서 업무를 누르면 내용과 진행 상태가 보여요.</p></aside>
 </main>
@@ -177,6 +217,9 @@ const AREAS={PNP:{label:'PNP·이스포츠',c:'var(--y)'},CML:{label:'Control My
 const STATUS={todo:{label:'할 일',c:'var(--b)'},check:{label:'확인 필요',c:'var(--y)'},hold:{label:'보류',c:'var(--muted)'},done:{label:'완료',c:'var(--g)'}};
 const GROUPS=[['check','확인 필요',true],['todo','할 일',true],['hold','보류',false],['done','완료 목록',false]];
 let tasks=[],sched=[],notices=[],docs=[],meta={},decisions={},home=null;
+let homeError = false;
+let contactQuery = '';
+let contactDevice = '';
 const REPO='https://github.com/kjp9204-oss/jaepil-board/blob/main/';
 let tab='home',cur=null,q='',filterStatus='open',filterTurn='all',todayOnly=false,density='normal';
 let loading=false,loaded=false,isWriting=false,lastCheck=0;let pendingSnapshot=null;
@@ -195,11 +238,18 @@ function applyDecisions(list){return list.map(t=>decisionFor(t)?{...t,status:'ho
 const actionable=t=>!decisionFor(t)&&(t.status==='todo'||t.status==='check');
 const inTab=t=>tab==='all'||(tab==='done'?t.status==='done':t.area===tab);
 const match=t=>!q||(t.title+' '+t.id+' '+(t.note||'')).toLowerCase().includes(q);
+function userReadLatestNote(task) {
+ const lastLine = String(task.note || '').trim().split(/\r?\n/).pop().trim();
+ return /^\d{4}-\d{2}-\d{2}\s+김재필 열람 확인\.?$/.test(lastLine);
+}
+function needsUserRead(task) {
+ return task.status === 'check' && !userReadLatestNote(task);
+}
 function stats(){
  const T=todayISO(),N=plusDays(T,1),S=allSched();
  $('#s-today').textContent=tasks.filter(t=>t.today&&actionable(t)).length;
  $('#s-done').textContent=tasks.filter(t=>t.status==='done').length;
- $('#s-doing').textContent=tasks.filter(t=>t.status==='check').length;
+ $('#s-doing').textContent=tasks.filter(needsUserRead).length;
  $('#s-sched').textContent=S.filter(s=>s.date===T||s.date===N).length;
  $('#n-all').textContent=tasks.filter(open_).length;
  $('#n-done').textContent=tasks.filter(t=>t.status==='done').length;
@@ -208,23 +258,100 @@ function stats(){
  $('#n-docs').textContent=docs.length;
  $('#n-home').textContent=home?home.pcs.reduce((n,p)=>n+p.chats.length,0):'';
 }
-function itemHTML(t){const a=(AREAS[t.area]||AREAS['개인']),s=(STATUS[t.status]||STATUS.todo);return `<div class="${t.status==='done'?'done':''}"><button class="item" data-id="${esc(t.id)}" aria-current="${cur===t.id}"><span class="bar" style="background:${a.c}"></span><span><h3>${t.today&&actionable(t)?'<span class="today-dot" title="오늘"></span>':''}${esc(t.title)}</h3><small>${a.label}${t.status==='done'?' · 완료':(' · 차례 '+esc(t.turn)+(t.due&&t.due!=='—'?' · 기한 '+esc(t.due):''))}</small></span><span class="chip" style="color:${s.c}">${s.label}</span></button></div>`}
-function filteredTasks(){return tasks.filter(t=>inTab(t)&&match(t)&&(filterStatus==='all'||(filterStatus==='open'?open_(t):t.status===filterStatus))&&(filterTurn==='all'||t.turn===filterTurn)&&(!todayOnly||(t.today&&actionable(t))));}
-function clearDetail(message){cur=null;const d=$('#detail');d.classList.add('empty');d.innerHTML='<p style="color:var(--muted)">'+esc(message||'왼쪽에서 업무를 누르면 내용과 진행 상태가 보여요.')+'</p>';}
-function homeHTML(){
- if(!home)return '<div class="empty-msg">HOME 정보를 불러오지 못했습니다.</div>';
- const Q=q,ok=c=>!Q||(c.name+' '+c.role+' '+(c.tasks||[]).join(' ')).toLowerCase().includes(Q);
- const taskBtn=id=>{const t=tasks.find(x=>x.id===id);return t?'<button class="text-button" data-schedule-id="'+esc(id)+'">'+esc(id)+' · '+esc(t.title)+'</button>':'<span class="home-id">'+esc(id)+' <small>(업무보드에 있음 · 전광판 반영 전)</small></span>';};
- const col=p=>{const cs=p.chats.filter(ok);return '<section class="home-pc"><div class="gh"><span>'+esc(p.label)+'</span><b>'+cs.length+'</b></div>'+cs.map(c=>'<div class="home-chat"><p><strong>'+esc(c.name)+'</strong> <span class="chip home-st'+(c.status==='사용 중'?' on':'')+'">'+esc(c.status)+'</span></p><small>'+esc(c.tool)+' · '+esc(c.role)+'</small>'+((c.tasks||[]).length?'<div class="home-tasks">'+c.tasks.map(taskBtn).join('')+'</div>':'')+'</div>').join('')+((p.schedules||[]).length?'<div class="home-sched"><small>예약</small>'+p.schedules.map(x=>'<p>'+esc(x.when)+' · '+esc(x.name)+'</p>').join('')+'</div>':'')+'</section>';};
- return '<p class="home-note">'+esc(home.note||'')+' <small>('+esc(home.updated||'')+' · '+esc(home.by||'')+')</small></p><div class="home-grid">'+home.pcs.map(col).join('')+'</div>';
+function itemHTML(t){const a=(AREAS[t.area]||AREAS['개인']),s=(STATUS[t.status]||STATUS.todo);return `<div class="${t.status==='done'?'done':''}"><button class="item" data-id="${esc(t.id)}" aria-current="${cur===t.id}"><span class="bar" style="background:${a.c}"></span><span><h3>${t.today&&actionable(t)?'<span class="today-dot" title="오늘"></span>':''}${esc(t.title)}</h3><small>${a.label}${t.status==='done'?' · 완료':(' · 차례 '+esc(t.turn)+(t.due&&t.due!=='—'?' · 기한 '+esc(t.due):''))}${t.status==='check'&&userReadLatestNote(t)?' · <span class="receipt-mark">열람 확인</span>':''}</small></span><span class="chip" style="color:${s.c}">${s.label}</span></button></div>`}
+function filteredTasks(){
+ return tasks.filter(t=>{
+  const statusMatches = filterStatus === 'unread' ? needsUserRead(t)
+   : filterStatus === 'all' || (filterStatus === 'open' ? open_(t) : t.status === filterStatus);
+  return inTab(t) && match(t) && statusMatches && (filterTurn === 'all' || t.turn === filterTurn) && (!todayOnly || t.today && actionable(t));
+ });
 }
+function clearDetail(message){cur=null;const d=$('#detail');d.classList.add('empty');d.innerHTML='<p style="color:var(--muted)">'+esc(message||'왼쪽에서 업무를 누르면 내용과 진행 상태가 보여요.')+'</p>';}
+function normalizeContact(value) {
+ return String(value || '').normalize('NFKC').toLowerCase()
+  .replace(/스케쥴/g, '스케줄').replace(/chatgpt/g, '를르슈').replace(/claude/g, 'c.c').replace(/\s+/g, '');
+}
+function homeTaskLink(id) {
+ const task = tasks.find(t=>t.id===id);
+ if (!task) return '';
+ return '<button class="text-button" data-schedule-id="'+esc(id)+'">'+esc(task.title)+'</button>';
+}
+function contactPlatformName(tool) {
+ const name = normalizeContact(tool);
+ if (name === '를르슈') return '를르슈';
+ if (name === 'c.c') return 'C.C';
+ return tool;
+}
+function contactCard(chat) {
+ const metaLine = [chat.group, contactPlatformName(chat.tool), chat.status].filter(Boolean).map(esc).join(' · ');
+ const route = chat.route ? '<p class="contact-route"><span class="contact-route-label">의뢰할 때</span>'+esc(chat.route)+'</p>' : '';
+ const publishedLinks = (chat.tasks || []).map(homeTaskLink).join('');
+ const taskLinks = publishedLinks ? '<div class="home-tasks">'+publishedLinks+'</div>' : '';
+ return '<article class="contact-card"><h4>'+esc(chat.name)+'</h4><div class="contact-meta">'+metaLine+'</div><p>'+esc(chat.role)+'</p>'+route+taskLinks+'</article>';
+}
+function renderDirectory() {
+ const count = $('#contactCount');
+ const deviceSelect = $('#contactDevice');
+ if (!home) {
+  count.textContent = homeError ? '' : '불러오는 중';
+  $('#left').innerHTML = homeError ? '<p class="empty-msg">담당 목록을 읽지 못했습니다. 상단의 새로고침으로 다시 확인해 주세요.</p>' : '';
+  return;
+ }
+ const options = '<option value="">전체</option>'+home.pcs.map(pc=>'<option value="'+esc(pc.pc)+'">'+esc(pc.label)+'</option>').join('');
+ if (deviceSelect.dataset.options !== options) {
+  deviceSelect.innerHTML = options;
+  deviceSelect.dataset.options = options;
+  deviceSelect.value = contactDevice;
+  contactDevice = deviceSelect.value || '';
+ }
+ const words = contactQuery.trim().split(/\s+/).filter(Boolean).map(normalizeContact);
+ const matches = values => {
+  const haystack = normalizeContact(values.filter(Boolean).join(' '));
+  return words.every(word=>haystack.includes(word));
+ };
+ let total = 0;
+ const sections = [];
+ for (const pc of home.pcs) {
+  if (contactDevice && contactDevice !== pc.pc) continue;
+  const chats = pc.chats.filter(chat=>matches([pc.label, chat.name, chat.group, chat.tool, chat.status, chat.role, chat.route, ...(chat.keywords||[])]));
+  const schedules = (pc.schedules||[]).filter(row=>matches([pc.label,'예약',row.name,row.when]));
+  if (!chats.length && !schedules.length) continue;
+  total += chats.length;
+  const scheduleList = schedules.length ? '<details class="home-sched"><summary>등록된 예약 '+schedules.length+'건</summary>'+schedules.map(row=>'<p>'+esc(row.when)+' · '+esc(row.name)+'</p>').join('')+'</details>' : '';
+  sections.push('<section class="contact-section"><h3>'+esc(pc.label)+'<span class="contact-device-count">대화 '+chats.length+'개</span></h3><div class="contact-grid">'+chats.map(contactCard).join('')+'</div>'+scheduleList+'</section>');
+ }
+ count.textContent = '대화 '+total+'개';
+ const status = homeError ? '<p class="home-note">갱신하지 못해 마지막으로 읽은 목록을 표시합니다.</p>' : '';
+ const updated = home.updated ? '<p class="home-note"><small>담당 목록 확인 '+esc(home.updated)+'</small></p>' : '';
+ $('#left').innerHTML = status+updated+(sections.join('') || '<p class="empty-msg">찾는 대화가 없습니다. 다른 업무명이나 기기로 찾아보세요.</p>');
+}
+function mountWorklog() {
+ if (tab === 'home') window.BoardWorklog?.mount($('#deviceWorklog'), home);
+}
+document.addEventListener('DOMContentLoaded', mountWorklog);
+$('#contactQuery').addEventListener('input', event=>{
+ contactQuery = event.target.value;
+ renderDirectory();
+});
+$('#contactDevice').addEventListener('change', event=>{
+ contactDevice = event.target.value;
+ renderDirectory();
+});
 function render(){
  stats();$('#left').classList.toggle('compact',density==='compact');$('#statusFilter').value=filterStatus;$('#turnFilter').value=filterTurn;
  const special=tab==='sched'||tab==='docs'||tab==='home';$('#statusFilter').disabled=special||tab==='done';$('#turnFilter').disabled=special||tab==='done';$('#q').placeholder=tab==='docs'?'자료 제목 · 종류 찾기':tab==='sched'?'일정 제목 · 날짜 찾기':'제목 · 업무 ID · 다음 행동 찾기';
  $('#list-title').textContent=tab==='home'?'HOME · 집·노트북':tab==='sched'?'나의 일정':tab==='docs'?'함께 쓰는 자료':todayOnly?'오늘 할 일':tab==='done'?'완료 목록':tab==='all'?'전체 업무':(AREAS[tab]?.label||'업무 목록');
  $('#filterHint').textContent=tab==='done'?'완료한 결과와 확인 기록을 볼 수 있습니다.':todayOnly?'오늘로 지정된 미완료 업무만 표시':'제목을 선택해 상세 확인';
  $('#workspace').classList.toggle('home-mode',tab==='home');
- if(tab==='home'){$('#result-count').textContent=home?home.pcs.length+'곳':'불러오는 중';$('#left').innerHTML=homeHTML();return;}
+ const isHome = tab === 'home';
+ $('.search').hidden = isHome;
+ $('.filter-row').hidden = isHome;
+ $('#left').setAttribute('aria-label', isHome ? '담당 대화 목록' : '업무 목록');
+ if (isHome) {
+  renderDirectory();
+  mountWorklog();
+  return;
+ }
  if(tab==='sched'){
   const T=todayISO(),S=allSched().filter(s=>!q||(s.title+' '+s.date+' '+(s.id||'')).toLowerCase().includes(q));$('#result-count').textContent=S.length+'건';
   $('#left').innerHTML=S.length?'<div class="sched">'+S.map(s=>`<div class="row ${s.date<T?'past':''} ${s.date===T?'now':''}"><time>${esc(s.date.slice(5).replace('-','/'))}${s.time?' '+esc(s.time):''}</time><span>${s.id?'<button class="text-button" data-schedule-id="'+esc(s.id)+'">'+esc(s.title)+'</button>':esc(s.title)}${s.id?'<br><small>'+esc(s.id)+'</small>':''}</span></div>`).join('')+'</div>':'<div class="empty-msg">'+(q?'찾는 일정이 없습니다.':'등록된 일정이 없습니다. 일정은 C.C 채팅에서 추가해 주세요.')+'</div>';return;
@@ -234,7 +361,7 @@ function render(){
   $('#left').innerHTML=D.length?'<div class="sched">'+D.map(d=>`<a class="row doc" href="${REPO+encodeURI(d.file)}" target="_blank" rel="noopener"><time>${esc(d.date)}</time><span><strong>${esc(d.title)}</strong><br><small>${esc(d.kind)} · 열기 ↗</small></span></a>`).join('')+'</div>':'<div class="empty-msg">'+(q?'찾는 자료가 없습니다.':'등록된 자료가 없습니다.')+'</div>';return;
  }
  const list=filteredTasks();if(tab==='done')list.sort((a,b)=>String(b.doneAt||b.completion?.publishedAt||b.completion?.deliveredAt||'').localeCompare(String(a.doneAt||a.completion?.publishedAt||a.completion?.deliveredAt||'')));$('#result-count').textContent=list.length+'건';if(cur&&!list.some(t=>t.id===cur))clearDetail('선택한 업무가 현재 필터에 없습니다.');
- if(!list.length){$('#left').innerHTML='<div class="empty-msg">'+(q?'찾는 업무가 없습니다. 검색어나 필터를 바꿔 보세요.':'현재 조건에 맞는 업무가 없습니다.')+'</div>';return;}
+ if(!list.length){$('#left').innerHTML='<div class="empty-msg">'+(q?'찾는 업무가 없습니다. 검색어나 필터를 바꿔 보세요.':filterStatus==='unread'?'새로 확인하실 업무가 없습니다. 열람한 업무는 상태 보기의 ‘확인 필요 전체’에서 볼 수 있습니다.':'현재 조건에 맞는 업무가 없습니다.')+'</div>';return;}
  const daily=list.filter(t=>t.today&&actionable(t));let html='';
  if(daily.length&&tab!=='done')html+=`<section class="group"><div class="gh"><span>오늘</span><b>${daily.length}</b></div>${daily.map(itemHTML).join('')}</section>`;
  GROUPS.forEach(([k,label,opened])=>{const g=list.filter(t=>t.status===k&&!(t.today&&actionable(t)&&tab!=='done'));if(!g.length)return;const inner=g.map(itemHTML).join('');html+=opened||tab==='done'||q||filterStatus===k?`<section class="group"><div class="gh"><span>${label}</span><b>${g.length}</b></div>${inner}</section>`:`<details class="group"><summary><div class="gh"><span>${label} ${g.length}</span></div></summary><div class="group">${inner}</div></details>`;});$('#left').innerHTML=html;
@@ -287,15 +414,28 @@ document.addEventListener('click',e=>{
  const back=e.target.closest('[data-back-list]');if(back){clearDetail();$('#workspace').scrollIntoView({behavior:'smooth'});}
  const b=e.target.closest('[data-act]');if(b&&cur){const t=tasks.find(x=>x.id===cur);if(!t)return;const act=b.dataset.act;if(act==='ask')copy(t.id+' 지금 어디까지 됐어? — '+t.title);else if(act==='copy-link')copy(location.origin+location.pathname+'#task/'+encodeURIComponent(t.id),'업무 링크를 복사했어요.');else if(act==='reopen')reopenTask(t,b);else if(act==='savekey')saveKey();}
  const tb=e.target.closest('[data-tab]');if(tb)selectTab(tb.dataset.tab);
- const stat=e.target.closest('[data-stat]');if(stat){const v=stat.dataset.stat;selectTab(v==='done'?'done':v==='sched'?'sched':'all');if(v==='today')todayOnly=true;if(v==='check')filterStatus='check';render();$('#workspace').scrollIntoView({behavior:'smooth'});}
+ const stat=e.target.closest('[data-stat]');if(stat){const v=stat.dataset.stat;selectTab(v==='done'?'done':v==='sched'?'sched':'all');if(v==='today')todayOnly=true;if(v==='check')filterStatus='unread';render();$('#workspace').scrollIntoView({behavior:'smooth'});}
  const den=e.target.closest('[data-density]');if(den){density=den.dataset.density;document.querySelectorAll('[data-density]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.density===density));try{localStorage.setItem('jaepil-board-density',density)}catch(e){}render();}
 });
 $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render();});
 $('#statusFilter').addEventListener('change',e=>{filterStatus=e.target.value;render();});$('#turnFilter').addEventListener('change',e=>{filterTurn=e.target.value;render();});$('#resetFilters').onclick=()=>selectTab(tab);
 $('#theme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':!matchMedia('(prefers-color-scheme: light)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('jaepil-board-theme',r.dataset.theme)}catch(e){}};
-async function loadHome(){try{const r=await fetch('data/home.json',{cache:'no-store'});if(r.ok){const v=await r.json();if(v&&Array.isArray(v.pcs))home=v;}}catch(e){}}
-async function loadData(){loadHome().then(()=>{if(tab==='home')render();});
+async function loadHome() {
+ try {
+  const response = await fetch('data/home.json',{cache:'no-store'});
+  if (!response.ok) throw Error('HOME');
+  const data = await response.json();
+  if (!Array.isArray(data?.pcs) || !data.pcs.every(pc=>pc && Array.isArray(pc.chats))) throw Error('HOME');
+  home = data;
+  homeError = false;
+ } catch {
+  homeError = true;
+ }
+ if (tab === 'home') render();
+}
+async function loadData(){
  if(loading||isWriting||$('#ghkey'))return;loading=true;$('#refresh').disabled=true;
+ loadHome();
  try{
   const data=await Promise.all(['tasks','schedule','notices','materials','meta','task-decisions'].map(async p=>{const r=await fetch('data/'+p+'.json',{cache:'no-store'});if(!r.ok)throw new Error('데이터 응답 '+r.status);const v=await r.json();if(p==='meta'||p==='task-decisions'?(!v||typeof v!=='object'||Array.isArray(v)):!Array.isArray(v))throw new Error('데이터 형식 확인 필요');return v;}));
   if(pendingSnapshot){
@@ -309,7 +449,7 @@ async function loadData(){loadHome().then(()=>{if(tab==='home')render();});
   $('#checked').textContent='마지막 확인 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'});$('#fresh').textContent=meta.updated?'· 데이터 반영 '+meta.updated+(meta.by?' ('+meta.by+')':''):'';
   const selected=cur;render();if(selected&&cur&&tasks.some(t=>t.id===selected))show(selected,false);
   if(!selected&&location.hash.startsWith('#task/')){try{openLinkedTask(decodeURIComponent(location.hash.slice(6)))}catch(e){}}
- }catch(e){$('#loadError').textContent=loaded?'새 내용을 확인하지 못했습니다. 마지막으로 읽은 내용을 표시합니다. 새로고침으로 다시 확인해 주세요.':'업무 데이터를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.';$('#loadError').hidden=false;$('#checked').textContent='갱신 확인 필요';if(!loaded)$('#left').innerHTML='<p class="empty-msg">데이터를 읽기 전이므로 업무 건수를 표시하지 않습니다.</p>';}
+ }catch(e){$('#loadError').textContent=loaded?'새 내용을 확인하지 못했습니다. 마지막으로 읽은 내용을 표시합니다. 새로고침으로 다시 확인해 주세요.':'업무 데이터를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.';$('#loadError').hidden=false;$('#checked').textContent='갱신 확인 필요';if(!loaded && tab!=='home')$('#left').innerHTML='<p class="empty-msg">데이터를 읽기 전이므로 업무 건수를 표시하지 않습니다.</p>';}
  finally{loading=false;$('#refresh').disabled=false;}
 }
 $('#refresh').onclick=()=>loadData();

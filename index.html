@@ -77,6 +77,7 @@ details.group[open] summary{margin-bottom:8px}
 .sched .row.past{opacity:.5}
 .sched .row.now{border-color:var(--y)}
 .sched .row span small{color:var(--muted)}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.home-pc{display:flex;flex-direction:column;gap:8px}.home-chat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.home-chat p{margin:0 0 4px}.home-chat small{color:var(--muted)}.home-st{font-size:12px;color:var(--muted)}.home-st.on{color:var(--g)}.home-tasks{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:8px}.home-sched{border:1px dashed var(--line);border-radius:12px;padding:10px 14px}.home-sched p{margin:4px 0 0;font-size:14px}#workspace.home-mode{grid-template-columns:1fr}#workspace.home-mode #detail{display:none}.home-id{font-size:14px}.home-id small{color:var(--muted)}.home-note{color:var(--muted);margin:0 0 12px}
 .empty-msg{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--muted)}
 .copied{color:var(--g);font-size:13px;margin-top:8px;min-height:1.2em}
 .fresh{color:var(--muted);font-size:12px}
@@ -141,7 +142,8 @@ button.stat:focus-visible,select:focus-visible,.theme:focus-visible,.text-button
   <button class="stat" data-stat="sched" type="button"><p>오늘·내일 일정</p><strong id="s-sched">—</strong></button>
 </section>
 <nav class="tabs" aria-label="보기">
-  <button data-tab="all" aria-pressed="true">전체<span class="n" id="n-all"></span></button>
+  <button data-tab="home" aria-pressed="true">HOME<span class="n" id="n-home"></span></button>
+  <button data-tab="all" aria-pressed="false">전체<span class="n" id="n-all"></span></button>
   <button data-tab="done" aria-pressed="false">완료 목록<span class="n" id="n-done"></span></button>
   <button data-tab="PNP" aria-pressed="false">PNP·이스포츠<span class="n" id="n-PNP"></span></button>
   <button data-tab="CML" aria-pressed="false">Control My Life<span class="n" id="n-CML"></span></button>
@@ -174,9 +176,9 @@ button.stat:focus-visible,select:focus-visible,.theme:focus-visible,.text-button
 const AREAS={PNP:{label:'PNP·이스포츠',c:'var(--y)'},CML:{label:'Control My Life',c:'var(--p)'},'개인':{label:'개인',c:'var(--g)'},'에이온':{label:'에이온',c:'var(--b)'}};
 const STATUS={todo:{label:'할 일',c:'var(--b)'},check:{label:'확인 필요',c:'var(--y)'},hold:{label:'보류',c:'var(--muted)'},done:{label:'완료',c:'var(--g)'}};
 const GROUPS=[['check','확인 필요',true],['todo','할 일',true],['hold','보류',false],['done','완료 목록',false]];
-let tasks=[],sched=[],notices=[],docs=[],meta={},decisions={};
+let tasks=[],sched=[],notices=[],docs=[],meta={},decisions={},home=null;
 const REPO='https://github.com/kjp9204-oss/jaepil-board/blob/main/';
-let tab='all',cur=null,q='',filterStatus='open',filterTurn='all',todayOnly=false,density='normal';
+let tab='home',cur=null,q='',filterStatus='open',filterTurn='all',todayOnly=false,density='normal';
 let loading=false,loaded=false,isWriting=false,lastCheck=0;let pendingSnapshot=null;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -204,15 +206,25 @@ function stats(){
  ['PNP','CML','개인'].forEach(a=>$('#n-'+a).textContent=tasks.filter(t=>t.area===a&&open_(t)).length);
  $('#n-sched').textContent=S.filter(s=>s.date>=T).length;
  $('#n-docs').textContent=docs.length;
+ $('#n-home').textContent=home?home.pcs.reduce((n,p)=>n+p.chats.length,0):'';
 }
 function itemHTML(t){const a=(AREAS[t.area]||AREAS['개인']),s=(STATUS[t.status]||STATUS.todo);return `<div class="${t.status==='done'?'done':''}"><button class="item" data-id="${esc(t.id)}" aria-current="${cur===t.id}"><span class="bar" style="background:${a.c}"></span><span><h3>${t.today&&actionable(t)?'<span class="today-dot" title="오늘"></span>':''}${esc(t.title)}</h3><small>${a.label}${t.status==='done'?' · 완료':(' · 차례 '+esc(t.turn)+(t.due&&t.due!=='—'?' · 기한 '+esc(t.due):''))}</small></span><span class="chip" style="color:${s.c}">${s.label}</span></button></div>`}
 function filteredTasks(){return tasks.filter(t=>inTab(t)&&match(t)&&(filterStatus==='all'||(filterStatus==='open'?open_(t):t.status===filterStatus))&&(filterTurn==='all'||t.turn===filterTurn)&&(!todayOnly||(t.today&&actionable(t))));}
 function clearDetail(message){cur=null;const d=$('#detail');d.classList.add('empty');d.innerHTML='<p style="color:var(--muted)">'+esc(message||'왼쪽에서 업무를 누르면 내용과 진행 상태가 보여요.')+'</p>';}
+function homeHTML(){
+ if(!home)return '<div class="empty-msg">HOME 정보를 불러오지 못했습니다.</div>';
+ const Q=q,ok=c=>!Q||(c.name+' '+c.role+' '+(c.tasks||[]).join(' ')).toLowerCase().includes(Q);
+ const taskBtn=id=>{const t=tasks.find(x=>x.id===id);return t?'<button class="text-button" data-schedule-id="'+esc(id)+'">'+esc(id)+' · '+esc(t.title)+'</button>':'<span class="home-id">'+esc(id)+' <small>(업무보드에 있음 · 전광판 반영 전)</small></span>';};
+ const col=p=>{const cs=p.chats.filter(ok);return '<section class="home-pc"><div class="gh"><span>'+esc(p.label)+'</span><b>'+cs.length+'</b></div>'+cs.map(c=>'<div class="home-chat"><p><strong>'+esc(c.name)+'</strong> <span class="chip home-st'+(c.status==='사용 중'?' on':'')+'">'+esc(c.status)+'</span></p><small>'+esc(c.tool)+' · '+esc(c.role)+'</small>'+((c.tasks||[]).length?'<div class="home-tasks">'+c.tasks.map(taskBtn).join('')+'</div>':'')+'</div>').join('')+((p.schedules||[]).length?'<div class="home-sched"><small>예약</small>'+p.schedules.map(x=>'<p>'+esc(x.when)+' · '+esc(x.name)+'</p>').join('')+'</div>':'')+'</section>';};
+ return '<p class="home-note">'+esc(home.note||'')+' <small>('+esc(home.updated||'')+' · '+esc(home.by||'')+')</small></p><div class="home-grid">'+home.pcs.map(col).join('')+'</div>';
+}
 function render(){
  stats();$('#left').classList.toggle('compact',density==='compact');$('#statusFilter').value=filterStatus;$('#turnFilter').value=filterTurn;
- const special=tab==='sched'||tab==='docs';$('#statusFilter').disabled=special||tab==='done';$('#turnFilter').disabled=special||tab==='done';$('#q').placeholder=tab==='docs'?'자료 제목 · 종류 찾기':tab==='sched'?'일정 제목 · 날짜 찾기':'제목 · 업무 ID · 다음 행동 찾기';
- $('#list-title').textContent=tab==='sched'?'나의 일정':tab==='docs'?'함께 쓰는 자료':todayOnly?'오늘 할 일':tab==='done'?'완료 목록':tab==='all'?'전체 업무':(AREAS[tab]?.label||'업무 목록');
+ const special=tab==='sched'||tab==='docs'||tab==='home';$('#statusFilter').disabled=special||tab==='done';$('#turnFilter').disabled=special||tab==='done';$('#q').placeholder=tab==='docs'?'자료 제목 · 종류 찾기':tab==='sched'?'일정 제목 · 날짜 찾기':'제목 · 업무 ID · 다음 행동 찾기';
+ $('#list-title').textContent=tab==='home'?'HOME · 집·노트북':tab==='sched'?'나의 일정':tab==='docs'?'함께 쓰는 자료':todayOnly?'오늘 할 일':tab==='done'?'완료 목록':tab==='all'?'전체 업무':(AREAS[tab]?.label||'업무 목록');
  $('#filterHint').textContent=tab==='done'?'완료한 결과와 확인 기록을 볼 수 있습니다.':todayOnly?'오늘로 지정된 미완료 업무만 표시':'제목을 선택해 상세 확인';
+ $('#workspace').classList.toggle('home-mode',tab==='home');
+ if(tab==='home'){$('#result-count').textContent=home?home.pcs.length+'곳':'불러오는 중';$('#left').innerHTML=homeHTML();return;}
  if(tab==='sched'){
   const T=todayISO(),S=allSched().filter(s=>!q||(s.title+' '+s.date+' '+(s.id||'')).toLowerCase().includes(q));$('#result-count').textContent=S.length+'건';
   $('#left').innerHTML=S.length?'<div class="sched">'+S.map(s=>`<div class="row ${s.date<T?'past':''} ${s.date===T?'now':''}"><time>${esc(s.date.slice(5).replace('-','/'))}${s.time?' '+esc(s.time):''}</time><span>${s.id?'<button class="text-button" data-schedule-id="'+esc(s.id)+'">'+esc(s.title)+'</button>':esc(s.title)}${s.id?'<br><small>'+esc(s.id)+'</small>':''}</span></div>`).join('')+'</div>':'<div class="empty-msg">'+(q?'찾는 일정이 없습니다.':'등록된 일정이 없습니다. 일정은 C.C 채팅에서 추가해 주세요.')+'</div>';return;
@@ -281,7 +293,8 @@ document.addEventListener('click',e=>{
 $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render();});
 $('#statusFilter').addEventListener('change',e=>{filterStatus=e.target.value;render();});$('#turnFilter').addEventListener('change',e=>{filterTurn=e.target.value;render();});$('#resetFilters').onclick=()=>selectTab(tab);
 $('#theme').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':!matchMedia('(prefers-color-scheme: light)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('jaepil-board-theme',r.dataset.theme)}catch(e){}};
-async function loadData(){
+async function loadHome(){try{const r=await fetch('data/home.json',{cache:'no-store'});if(r.ok){const v=await r.json();if(v&&Array.isArray(v.pcs))home=v;}}catch(e){}}
+async function loadData(){loadHome().then(()=>{if(tab==='home')render();});
  if(loading||isWriting||$('#ghkey'))return;loading=true;$('#refresh').disabled=true;
  try{
   const data=await Promise.all(['tasks','schedule','notices','materials','meta','task-decisions'].map(async p=>{const r=await fetch('data/'+p+'.json',{cache:'no-store'});if(!r.ok)throw new Error('데이터 응답 '+r.status);const v=await r.json();if(p==='meta'||p==='task-decisions'?(!v||typeof v!=='object'||Array.isArray(v)):!Array.isArray(v))throw new Error('데이터 형식 확인 필요');return v;}));
@@ -300,7 +313,7 @@ async function loadData(){
  finally{loading=false;$('#refresh').disabled=false;}
 }
 $('#refresh').onclick=()=>loadData();
-try{const saved=localStorage.getItem('jaepil-board-tab');if(['all','mine','done','PNP','CML','개인','sched','docs'].includes(saved)){tab=saved==='mine'?'done':saved;filterStatus=tab==='done'?'done':'open';document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab===tab));}const theme=localStorage.getItem('jaepil-board-theme');if(theme==='light'||theme==='dark')document.documentElement.dataset.theme=theme;density=localStorage.getItem('jaepil-board-density')==='compact'?'compact':'normal';document.querySelectorAll('[data-density]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.density===density));}catch(e){}
+try{const saved='home';if(['home','all','mine','done','PNP','CML','개인','sched','docs'].includes(saved)){tab=saved==='mine'?'done':saved;filterStatus=tab==='done'?'done':'open';document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab===tab));}const theme=localStorage.getItem('jaepil-board-theme');if(theme==='light'||theme==='dark')document.documentElement.dataset.theme=theme;density=localStorage.getItem('jaepil-board-density')==='compact'?'compact':'normal';document.querySelectorAll('[data-density]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.density===density));}catch(e){}
 setInterval(()=>{if(!document.hidden)loadData()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastCheck>15000)loadData()});window.addEventListener('focus',()=>{if(Date.now()-lastCheck>15000)loadData()});window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#task/'))try{openLinkedTask(decodeURIComponent(location.hash.slice(6)))}catch(e){}});
 loadData();
 </script>

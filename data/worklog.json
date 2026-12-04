@@ -2,6 +2,78 @@
   "version": 1,
   "entries": [
     {
+      "key": "home-research-20261205-music",
+      "date": "2026-12-05",
+      "device": "집컴",
+      "author": "를르슈",
+      "chat": "컨텐츠 추천 감독1 (집컴)",
+      "work": "아지캉 〈리라이트〉 싱글 두 곡 비교 듣기",
+      "result": "2004년 8월 4일 발매 싱글의 1번 곡은 〈리라이트〉, 2번 곡은 〈夕暮れの紅〉다. 두 곡을 처음부터 들으며 첫 보컬이 언제 들어오는지 비교해 보자. 소니뮤직 수록곡 https://www.sonymusic.co.jp/artist/ASIANKUNG-FU/discography/buy/KSCL-925"
+    },
+    {
+      "key": "home-research-20261205-concert",
+      "date": "2026-12-05",
+      "device": "집컴",
+      "author": "를르슈",
+      "chat": "Control My Life 감독1 (집컴)",
+      "work": "아지캉 고양 공연 일시와 예매처",
+      "result": "2027년 5월 22일 고양 킨텍스 10홀에서 16시 30분 입장, 18시 공연이다. 멜론티켓의 해당 회차에서 예매 상태를 확인할 수 있다. 멜론티켓 공연 상세 https://ticket.melon.com/performance/index.htm?prodId=214339"
+    },
+    {
+      "key": "home-research-20261205-agf",
+      "date": "2026-12-05",
+      "device": "집컴",
+      "author": "를르슈",
+      "chat": "Control My Life 감독1 (집컴)",
+      "work": "AGF 2026 3일권의 재입장 방법",
+      "result": "3일권 팔찌를 착용한 관람객은 12월 5일과 6일 오전 11시부터 추가 검표 없이 재입장 전용 입구를 이용할 수 있다. AGF 공식 티켓 안내 https://www.agfkorea.com/ticket"
+    },
+    {
+      "key": "home-research-20261205-akane",
+      "date": "2026-12-05",
+      "device": "집컴",
+      "author": "를르슈",
+      "chat": "내용 디자인 검수 감독1 (집컴)",
+      "work": "〈아카네 이야기〉 2기 일본 편성과 추가 성우",
+      "result": "일본 첫 방송은 2027년 1월 9일 예정이다. 야시로 타쿠는 今昔亭朝がお 역, 우에다 요지는 椿家八正 역을 맡는다. 국내 공개일은 미확인이다. 애니플렉스 캐스트 발표 https://www.aniplex.co.jp/lineup/akane-banashi/news/detail/?id=71632"
+    },
+    {
+      "key": "home-research-20261205-research",
+      "date": "2026-12-05",
+      "device": "집컴",
+      "author": "를르슈",
+      "chat": "대도서관 감독 1(집컴)",
+      "work": "스마트 안경으로 글을 읽으며 걸으면 무엇이 달라질까",
+      "result": "건강한 성인 52명의 실험에서 실외 평균 보행 속도는 휴대전화로 읽을 때 1.11m/s, 두 스마트 안경 각각 0.92m/s였다. 화면 읽기 과제의 결과라 음성 안내에 그대로 적용하기 어렵다. Krasovsky 외 연구 https://doi.org/10.1080/10447318.2023.2254616"
+    },
+    {
+      "key": "home-research-20261205-spellbound",
+      "date": "2026-12-05",
+      "device": "집컴",
+      "author": "를르슈",
+      "chat": "이미지 감독1",
+      "work": "〈오싹한 연애〉 2011년 영화 포스터 구분",
+      "result": "2011년 12월 1일 개봉한 황인호 감독의 영화로 손예진·이민기가 출연했다. KOBIS 영화코드 20113381과 CJ의 영화·드라마·웹툰 비교표로 동명 작품을 구분할 수 있다. CJ 뉴스룸 비교표 https://cjnews.cj.net/?p=79065"
+    },
+    {
+      "key": "home-research-20261205-alice",
+      "date": "2026-12-05",
+      "device": "집컴",
+      "author": "를르슈",
+      "chat": "동영상 감독1",
+      "work": "〈아리스 인 보더랜드〉 시즌 1 입문용 영상",
+      "result": "넷플릭스 코리아가 2020년 시즌 1 공개 전에 올린 공식 예고편이다. 첫 시즌의 분위기를 소개하는 참고 영상으로 채택했다. 넷플릭스 코리아 예고편 https://www.youtube.com/watch?v=CjEyvFprRJU"
+    },
+    {
+      "key": "home-research-20261205-yoasobi",
+      "date": "2026-12-05",
+      "device": "집컴",
+      "author": "를르슈",
+      "chat": "디자인 감독1",
+      "work": "요아소비 고양 공연일과 예매 시작일 표시",
+      "result": "공연은 2027년 4월 17일 19시 30분, 일반예매 시작은 2026년 11월 30일 20시다. 모바일 카드에는 두 일시를 구분하고 판매 상태는 예매처에서 확인하도록 표시하는 안을 채택했다. 요아소비 공식 예매 안내 https://weverse.io/yoasobi/notice/40746?hl=ko"
+    },
+    {
       "key": "home-cc-handoff-receipt",
       "date": "2026-12-05",
       "device": "집컴",

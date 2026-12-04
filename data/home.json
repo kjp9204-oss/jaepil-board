@@ -25,17 +25,17 @@
      ]
     },
     {
-     "name": "C.C 고객용 차팅 1",
+     "name": "C.C 고객용 차팅1",
      "tool": "Claude",
      "role": "고객용 차팅",
-     "status": "예정",
+     "status": "사용 중",
      "tasks": []
     },
     {
-     "name": "C.C 프로토콜 개발 1",
+     "name": "C.C 프로토콜 개발1",
      "tool": "Claude",
      "role": "프로토콜 개발",
-     "status": "예정",
+     "status": "사용 중",
      "tasks": []
     },
     {

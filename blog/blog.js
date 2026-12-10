@@ -8,7 +8,7 @@ const channelSpec = {
 const textEncoder = new TextEncoder();
 const plainDecoder = new TextDecoder('utf-8', { fatal: true });
 const segment = value => value.split('/').map(encodeURIComponent).join('/');
-let connection = null, selected = '', mode = '', current = null, visual = null, initialVisual = '';
+let connection = null, selected = '', mode = '', current = null, visual = null;
 let busy = false;
 const status = message => { el('status').textContent = message; };
 const value = id => el(id).value;
@@ -90,14 +90,14 @@ async function task(fn) {
 }
 function dropEditor() {
   if (visual) visual.destroy();
-  visual=null;initialVisual='';current=null;
+  visual=null;current=null;
   el('visual-editor').replaceChildren();el('visual-editor').hidden=true;el('text-editor').hidden=true;
   el('draft').value='';el('title-field').value='';el('summary-field').value='';
   el('file-path').textContent='';
 }
 function dirty() {
   if (!current) return false;
-  if (visual) return initialVisual !== visual.exportHTML();
+  if (visual) return visual.dirty;
   if (mode==='meta') return value('title-field')!==current.meta.title || value('summary-field')!==(current.meta.summary || '');
   return !el('text-editor').hidden && value('draft')!==current.text;
 }
@@ -176,7 +176,10 @@ async function inlinePrivate(html,page) {
     if (!known.has(path)) known.set(path,'data:image/'+(ext==='jpg'?'jpeg':ext)+';base64,' + await content(await getFile(path)));
     img.setAttribute('src',known.get(path));
   }
-  return '<!doctype html><html lang="ko"><head><meta charset="utf-8"></head><body>'+template.innerHTML+'</body></html>';
+  // The editor will retain only safe root attributes, including the medical layout class.
+  const rootTag = html.match(/<html\b[^>]*>/i)?.[0] || '<html lang="ko">';
+  const bodyTag = html.match(/<body\b[^>]*>/i)?.[0] || '<body>';
+  return '<!doctype html>'+rootTag+'<head><meta charset="utf-8"></head>'+bodyTag+template.innerHTML+'</body></html>';
 }
 async function loadEditor() {
   dropEditor();mode=value('kind');siteLinks();
@@ -195,7 +198,6 @@ async function loadEditor() {
     const html=await inlinePrivate(text,from);
     el('visual-editor').hidden=false;
     visual=window.ManuscriptEditor.mount(el('visual-editor'),{html,title:entry.name,filename:path.split('/').pop(),onSave:saveLayout});
-    initialVisual=visual.exportHTML();
   } else {
     const meta=mode==='meta'?JSON.parse(text):null;
     el('title-label').hidden=!meta;el('summary-label').hidden=!meta;el('body-label').hidden=!!meta;
@@ -222,7 +224,6 @@ async function putText(text) {
   if (!sha) throw Error('GitHub가 저장 버전을 반환하지 않았습니다. 변경 이력을 확인하세요.');
   old.sha=sha;old.text=text;old.isFallback=false;
   if (mode==='meta') old.meta=JSON.parse(text);
-  if (mode==='visual') initialVisual=visual.exportHTML();
   siteLinks();
   const latest=await getFile(old.path);
   if (latest.sha!==sha) throw Error('저장은 접수되었지만 다른 버전이 이어졌습니다. 변경 이력을 확인하세요.');

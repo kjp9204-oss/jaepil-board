@@ -129,7 +129,12 @@ async function listStories() {
   dropEditor();selected='';mode='';el('story').replaceChildren();el('editing').hidden=true;siteLinks();
   if (!connection.token) { status('GitHub에서 글 목록을 열고 수정할 파일의 연필 버튼을 선택하세요. 변경 사항은 커밋 또는 검토 요청으로 공유합니다.'); return; }
   const type=value('channel'),spec=channelSpec[type];
-  const entries=await getFile(spec.root);
+  let entries;
+  try { entries=await getFile(spec.root); }
+  catch(err) {
+    if (!(err instanceof ApiError) || err.code!==404) throw err;
+    status('선택한 분야에 등록된 원고가 없습니다.');return;
+  }
   const relevant=entries.filter(f=>type==='culture' ? f.type==='dir' : f.type==='file' && /\.html$/i.test(f.name) && !f.name.endsWith('.편집시안.html')).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
   if (!relevant.length) {status('선택한 분야에 등록된 원고가 없습니다.');return;}
   el('story').append(option('','원고 선택'));

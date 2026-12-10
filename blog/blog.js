@@ -9,7 +9,7 @@ const textEncoder = new TextEncoder();
 const plainDecoder = new TextDecoder('utf-8', { fatal: true });
 const segment = value => value.split('/').map(encodeURIComponent).join('/');
 let connection = null, selected = '', mode = '', current = null, visual = null;
-let busy = false;
+let busy = false, builtPath = '';
 const status = message => { el('status').textContent = message; };
 const value = id => el(id).value;
 const option = (value, label) => new Option(label, value);
@@ -91,6 +91,8 @@ function siteLinks() {
   link('web-repo','/tree/' + b);
   link('web-prs','/pulls' + ref);
   link('web-history','/commits/' + b);
+  link('web-guide','/blob/' + b + '/README.md');
+  link('web-built','/tree/' + b + '/' + segment(builtPath),!!builtPath);
   link('web-folder','/tree/' + b + '/' + segment(spec.root));
   link('web-new','/new/' + b + '/' + segment(spec.root));
   const imgPath = value('channel') === 'medical' ? spec.image : selected + '/' + spec.image;
@@ -99,7 +101,7 @@ function siteLinks() {
 }
 function setBusy(state) {
   busy = state;
-  for (const id of ['channel','story','kind','disconnect','save','download','web']) el(id).disabled=state;
+  for (const id of ['channel','story','kind','disconnect','save','copy','download','web']) el(id).disabled=state;
   el('connection').querySelector('[type=submit]').disabled=state;
   el('text-editor').inert=state;
   el('visual-editor').inert=state;
@@ -126,7 +128,7 @@ function dirty() {
 }
 const discard = () => !dirty() || window.confirm('아직 저장하지 않은 편집 내용이 있습니다. 이동할까요?');
 function reset() {
-  dropEditor(); connection=null;selected='';mode='';
+  dropEditor(); connection=null;selected='';mode='';builtPath='';
   el('credential').value='';el('story').replaceChildren();el('kind').replaceChildren();el('editing').hidden=true;
   el('workspace').hidden=true;el('setup').hidden=false;el('workspace-name').textContent='';el('branch-name').textContent='';
   for (const a of el('workspace').querySelectorAll('a')) a.removeAttribute('href');
@@ -150,7 +152,7 @@ async function connect(direct) {
   } catch(err) { reset(); throw err; }
 }
 async function listStories() {
-  dropEditor();selected='';mode='';el('story').replaceChildren();el('editing').hidden=true;siteLinks();
+  dropEditor();selected='';mode='';builtPath='';el('story').replaceChildren();el('editing').hidden=true;siteLinks();
   if (!connection.token) { status('GitHub에서 글 목록을 열고 수정할 파일의 연필 버튼을 선택하세요. 변경 사항은 커밋 또는 검토 요청으로 공유합니다.'); return; }
   const type=value('channel'),spec=channelSpec[type];
   let entries;
@@ -166,13 +168,30 @@ async function listStories() {
   status(relevant.length + '개의 원고가 있습니다.');
 }
 async function chooseStory() {
-  dropEditor();selected=value('story');mode='';el('editing').hidden=!selected;siteLinks();
+  dropEditor();selected=value('story');mode='';builtPath='';el('editing').hidden=!selected;siteLinks();
   if (!selected) return;
-  const kinds=value('channel')==='culture' ? [['body','원고 본문 · Markdown'],['visual','지면 편집 · HTML'],['meta','제목·소개'],['bodyReview','본문 검수 메모'],['imageReview','이미지 검수 메모']] : [['visual','지면 편집 · HTML'],['source','원본 HTML 소스']];
+  if (value('channel')==='culture') {
+    const folder=selected+'/05_완성본';
+    try {
+      const versions=await getFile(folder);
+      if (Array.isArray(versions)) {
+        for (const version of versions) {
+          if (version.type==='file' && /\.html$/i.test(version.name)) {builtPath=folder;break;}
+          if (version.type!=='dir') continue;
+          const items=await getFile(version.path);
+          if (Array.isArray(items) && items.some(item=>item.type==='file' && /\.html$/i.test(item.name))) {builtPath=folder;break;}
+        }
+      }
+    } catch(err) {
+      if (!(err instanceof ApiError) || err.code!==404) throw err;
+    }
+    siteLinks();
+  }
+  const kinds=value('channel')==='culture' ? [['body','원고 본문 · Markdown'],['visual','지면 편집 · HTML'],['meta','제목·소개'],['evidence','근거 기록'],['bodyReview','본문 검수 메모'],['imageReview','이미지 검수 메모']] : [['visual','지면 편집 · HTML'],['source','원본 HTML 소스']];
   el('kind').replaceChildren(...kinds.map(k=>option(...k)));
   await loadEditor();
 }
-const names={body:'02_원고.md',meta:'manifest.json',bodyReview:'03_검수_본문.md',imageReview:'03_검수_이미지.md'};
+const names={evidence:'01_근거기록.md',body:'02_원고.md',meta:'manifest.json',bodyReview:'03_검수_본문.md',imageReview:'03_검수_이미지.md'};
 function layoutFiles() {
   return value('channel')==='culture' ? {source:selected+'/미리보기.html',copy:selected+'/편집시안.html'} : {source:selected,copy:selected.replace(/\.html$/i,'.편집시안.html')};
 }
@@ -236,7 +255,7 @@ async function loadEditor() {
     current={meta};
   }
   current={...current,path,sha:isFallback?null:entry.sha,isFallback,text};
-  siteLinks();status(mode==='visual'?'지면의 변경은 편집시안 HTML에 저장됩니다. 원고 본문은 별도 파일입니다.':'GitHub의 현재 버전을 열었습니다.');
+  siteLinks();status(mode==='visual'?'지면 변경과 HTML 내려받기는 편집 시안입니다. 발행 승인과 조립 절차는 ‘조립·승인 안내’에서 확인하세요.':'GitHub의 현재 버전을 열었습니다.');
 }
 function editorText() {
   if (mode!=='meta') return value('draft');
@@ -274,6 +293,13 @@ el('disconnect').onclick=()=>{if(discard()){reset();lastChannel='culture';status
 el('channel').onchange=()=>{if(!discard()){el('channel').value=lastChannel;return;}lastChannel=value('channel');task(listStories);};
 el('story').onchange=()=>{if(!discard()){el('story').value=selected;return;}task(chooseStory);};
 el('kind').onchange=()=>{if(!discard()){el('kind').value=mode;return;}task(loadEditor);};
+el('copy').onclick=()=>task(async()=>{
+  try { await navigator.clipboard.writeText(editorText());status('클립보드에 복사했습니다.'); }
+  catch {
+    if (mode==='meta') {status('복사 권한을 확인하거나 파일을 내려받아 주세요.');return;}
+    el('draft').focus();el('draft').select();status('내용을 선택했습니다. 복사 단축키를 누르세요.');
+  }
+});
 el('save').onclick=()=>task(()=>putText(editorText()));el('download').onclick=()=>task(downloadText);
 window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue='';}});
 window.addEventListener('pagehide',e=>{if(e.persisted) reset();});

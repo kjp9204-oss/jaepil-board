@@ -11,10 +11,10 @@
 <p class="hint" id="session-note">접근 토큰은 이 탭의 메모리에서만 사용합니다. GitHub 로그인만으로 편집하려면 아래 ‘GitHub에서 작업’을 선택하세요.</p><div class="actions"><button type="submit" class="primary">전광판에서 원고 열기</button><button type="button" id="web">GitHub에서 작업</button></div></form></section>
 <p id="status" role="status" aria-live="polite"></p>
 <section id="workspace" hidden><div class="bar"><div><p class="eyebrow">GitHub</p><h2 id="workspace-name"></h2><small id="branch-name"></small></div><button id="disconnect" type="button">연결 해제</button></div>
-<nav id="workflow" class="rowlinks" aria-label="저장소 작업"><a id="web-repo">브랜치 열기 ↗</a><a id="web-prs">검토 요청 ↗</a><a id="web-history">변경 이력 ↗</a></nav>
+<nav id="workflow" class="rowlinks" aria-label="저장소 작업"><a id="web-repo">브랜치 열기 ↗</a><a id="web-prs">검토 요청 ↗</a><a id="web-history">변경 이력 ↗</a><a id="web-guide">조립·승인 안내 ↗</a></nav>
 <div class="pair"><label>분야 <select id="channel"><option value="culture">문화</option><option value="medical">의료</option></select></label><label id="story-wrap">원고 <select id="story"></select></label></div>
-<nav class="rowlinks" aria-label="GitHub 파일 작업"><a id="web-folder">글 목록 ↗</a><a id="web-new">새 파일 작성 ↗</a><a id="web-edit" hidden>GitHub에서 원고 편집 ↗</a><a id="web-images" hidden>사진 폴더 ↗</a></nav>
+<nav class="rowlinks" aria-label="GitHub 파일 작업"><a id="web-folder">글 목록 ↗</a><a id="web-new">새 파일 작성 ↗</a><a id="web-edit" hidden>GitHub에서 원고 편집 ↗</a><a id="web-images" hidden>사진 폴더 ↗</a><a id="web-built" hidden>보관된 조립본 ↗</a></nav>
 <div id="editing" hidden><label>편집 대상 <select id="kind"></select></label><p id="file-path" class="hint"></p>
-<div id="text-editor" hidden><label id="title-label" hidden>글 제목<input id="title-field" maxlength="500"></label><label id="summary-label" hidden>소개<textarea id="summary-field" rows="3"></textarea></label><label id="body-label">본문<textarea id="draft" rows="16" spellcheck="false"></textarea></label><div class="actions"><button id="save" type="button" class="primary">GitHub에 저장</button><button id="download" type="button">파일 내려받기</button></div></div>
+<div id="text-editor" hidden><label id="title-label" hidden>글 제목<input id="title-field" maxlength="500"></label><label id="summary-label" hidden>소개<textarea id="summary-field" rows="3"></textarea></label><label id="body-label">본문<textarea id="draft" rows="16" spellcheck="false"></textarea></label><div class="actions"><button id="save" type="button" class="primary">GitHub에 저장</button><button id="copy" type="button">내용 복사</button><button id="download" type="button">파일 내려받기</button></div></div>
 <div id="visual-editor" hidden></div></div></section>
 </main></body></html>

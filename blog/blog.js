@@ -89,7 +89,7 @@ function siteLinks() {
   const b = segment(connection.branch), ref = '?q=' + encodeURIComponent('is:pr is:open base:' + connection.branch);
   const spec = channelSpec[value('channel')];
   link('web-repo','/tree/' + b);
-  link('web-prs','/pulls' + ref);
+  link('web-prs','/pulls' + ref, false); // 2026-12-10 PR 방식 미사용
   link('web-history','/commits/' + b);
   link('web-guide','/blob/' + b + '/README.md');
   link('web-built','/tree/' + b + '/' + segment(builtPath),!!builtPath);
@@ -153,7 +153,7 @@ async function connect(direct) {
 }
 async function listStories() {
   dropEditor();selected='';mode='';builtPath='';el('story').replaceChildren();el('editing').hidden=true;siteLinks();
-  if (!connection.token) { status('GitHub에서 글 목록을 열고 수정할 파일의 연필 버튼을 선택하세요. 변경 사항은 커밋 또는 검토 요청으로 공유합니다.'); return; }
+  if (!connection.token) { status('GitHub에서 글 목록을 열고 수정할 파일의 연필 버튼을 선택하세요. 편집 브랜치에 바로 커밋합니다(새 브랜치·PR 없음).'); return; }
   const type=value('channel'),spec=channelSpec[type];
   let entries;
   try { entries=await getFile(spec.root); }

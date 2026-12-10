@@ -5,7 +5,7 @@
 <body><header><div><a href="../">← 재필 전광판</a><a href="https://kjp9204-oss.github.io/ControlmyLife/#posts">공개 글 보기 ↗</a></div></header>
 <main><h1>블로그</h1><p class="intro">문화·의료 원고를 열고, 수정한 내용을 비공개 GitHub 저장소에 저장하세요.</p>
 <section id="setup"><h2>작업 저장소</h2><div class="rowlinks"><a href="https://github.com/login">GitHub 로그인 ↗</a><a href="https://github.com/search?q=user%3Akjp9204-oss+is%3Aprivate&amp;type=repositories">내 비공개 저장소 찾기 ↗</a></div>
-<form id="connection" autocomplete="off"><div class="pair"><label>비공개 저장소 <input id="repo" placeholder="소유자/저장소" required autocapitalize="none" spellcheck="false"></label><label>작업 브랜치 <input id="branch" placeholder="브랜치 이름" required autocapitalize="none" spellcheck="false"></label></div>
+<form id="connection" autocomplete="off"><div class="pair"><label>비공개 저장소 <input id="repo" placeholder="소유자/저장소" required autocapitalize="none" spellcheck="false"></label><label>편집 브랜치 <input id="branch" placeholder="브랜치 이름" required autocapitalize="none" spellcheck="false"></label></div>
 <label class="remember"><input type="checkbox" id="remember"> 이 기기에서 저장소·브랜치 기억</label><button type="button" id="forget" hidden>기억한 연결 지우기</button>
 <label>GitHub 접근 토큰 <span class="hint">전광판에서 직접 열 때 사용합니다. 선택한 저장소의 Contents 읽기 또는 쓰기 권한이 필요합니다.</span><input id="credential" type="password" autocomplete="off" spellcheck="false" aria-describedby="session-note"></label>
 <p class="hint" id="session-note">접근 토큰은 이 탭의 메모리에서만 사용합니다. GitHub 로그인만으로 편집하려면 아래 ‘GitHub에서 작업’을 선택하세요.</p><div class="actions"><button type="submit" class="primary">전광판에서 원고 열기</button><button type="button" id="web">GitHub에서 작업</button></div></form></section>

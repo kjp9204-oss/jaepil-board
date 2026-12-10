@@ -209,7 +209,7 @@
       if ([...copy.querySelectorAll('img')].some(img=>!raster.test(img.getAttribute('src') || '')))throw Error('누락된 사진을 교체한 뒤 저장하세요.');
       return clean(page(paperTitle,copy.innerHTML,originalStyles,bodyAttrs,htmlAttrs),paperTitle);
     }
-    actions.push(button(foot,'완성 HTML 내려받기',()=>{try{download(new Blob([exportHTML()],{type:'text/html;charset=utf-8'}),fileBase+'.html');}catch(e){status.textContent=e.message;}}));
+    actions.push(button(foot,'편집 시안 HTML 내려받기',()=>{try{download(new Blob([exportHTML()],{type:'text/html;charset=utf-8'}),fileBase+'.html');}catch(e){status.textContent=e.message;}}));
     if(typeof onSave==='function')actions.push(button(foot,'GitHub에 저장',async()=>{
       saving=true;updateActions();const snapshot=revision;
       try{await onSave(exportHTML());if(revision===snapshot){dirty=false;status.textContent='GitHub에 저장했습니다.';}else status.textContent='이전 판을 저장했습니다. 이후 수정한 내용이 있습니다.';}

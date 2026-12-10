@@ -14,6 +14,29 @@ const status = message => { el('status').textContent = message; };
 const value = id => el(id).value;
 const option = (value, label) => new Option(label, value);
 const publicOwner = 'kjp9204-oss';
+const memoryKey = 'jaepil-board.blog.connection.v1';
+function forgetConnection() {
+  try { localStorage.removeItem(memoryKey); } catch {}
+  el('forget').hidden=true;el('remember').checked=false;
+}
+function rememberConnection(config) {
+  if (!el('remember').checked) { forgetConnection();return; }
+  try {
+    localStorage.setItem(memoryKey,JSON.stringify({repo:config.repo,branch:config.branch}));
+    el('forget').hidden=false;
+  } catch { el('remember').checked=false; }
+}
+function restoreConnection() {
+  try {
+    const stored=JSON.parse(localStorage.getItem(memoryKey)||'null');
+    if (!stored || typeof stored.repo!=='string' || typeof stored.branch!=='string') return;
+    el('repo').value=stored.repo;el('branch').value=stored.branch;
+    coordinates();
+    el('forget').hidden=false;el('remember').checked=true;
+  } catch { forgetConnection(); }
+}
+el('remember').onchange=()=>{if(!el('remember').checked)forgetConnection();};
+el('forget').onclick=()=>{forgetConnection();el('repo').value='';el('branch').value='';status('이 기기에 기억한 저장소와 브랜치를 지웠습니다.');};
 
 function coordinates() {
   const repo = value('repo').trim().replace(/^https:\/\/github\.com\//i, '').replace(/\/$/, '').replace(/\.git$/i, '');
@@ -123,6 +146,7 @@ async function connect(direct) {
     el('channel').value='culture';el('workspace-name').textContent=config.repo;el('branch-name').textContent=config.branch;
     el('workspace').hidden=false;el('setup').hidden=true;el('story-wrap').hidden=!direct;
     await listStories();
+    rememberConnection(config);
   } catch(err) { reset(); throw err; }
 }
 async function listStories() {
@@ -253,8 +277,11 @@ el('kind').onchange=()=>{if(!discard()){el('kind').value=mode;return;}task(loadE
 el('save').onclick=()=>task(()=>putText(editorText()));el('download').onclick=()=>task(downloadText);
 window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue='';}});
 window.addEventListener('pagehide',e=>{if(e.persisted) reset();});
+restoreConnection();
 if(location.hash.startsWith('#repo=')) {
   const config=new URLSearchParams(location.hash.slice(1));
-  el('repo').value=config.get('repo') || '';el('branch').value=config.get('branch') || '';
+  const repo = config.get('repo') || '', branch = config.get('branch') || '';
+  if (repo !== value('repo') || branch !== value('branch')) el('remember').checked=false;
+  el('repo').value=repo;el('branch').value=branch;
   history.replaceState(null,'',location.pathname+location.search);
 }

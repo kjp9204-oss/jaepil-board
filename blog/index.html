@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob: 'self'; connect-src https://api.github.com; frame-src 'self' blob:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>블로그 | 재필 전광판</title><link rel="stylesheet" href="blog.css"><script defer src="../assets/manuscript-editor.js"></script><script defer src="blog.js"></script></head>
+<body><header><div><a href="../">← 재필 전광판</a><a href="https://kjp9204-oss.github.io/ControlmyLife/#posts">공개 글 보기 ↗</a></div></header>
+<main><h1>블로그</h1><p class="intro">문화·의료 원고를 열고, 수정한 내용을 비공개 GitHub 저장소에 저장하세요.</p>
+<section id="setup"><h2>작업 저장소</h2><div class="rowlinks"><a href="https://github.com/login">GitHub 로그인 ↗</a><a href="https://github.com/search?q=user%3Akjp9204-oss+is%3Aprivate&amp;type=repositories">내 비공개 저장소 찾기 ↗</a></div>
+<form id="connection" autocomplete="off"><div class="pair"><label>비공개 저장소 <input id="repo" placeholder="소유자/저장소" required autocapitalize="none" spellcheck="false"></label><label>작업 브랜치 <input id="branch" placeholder="브랜치 이름" required autocapitalize="none" spellcheck="false"></label></div>
+<label>GitHub 접근 토큰 <span class="hint">전광판에서 직접 열 때 사용합니다. 선택한 저장소의 Contents 읽기 또는 쓰기 권한이 필요합니다.</span><input id="credential" type="password" autocomplete="off" spellcheck="false" aria-describedby="session-note"></label>
+<p class="hint" id="session-note">접근 토큰은 이 탭의 메모리에서만 사용합니다. GitHub 로그인만으로 편집하려면 아래 ‘GitHub에서 작업’을 선택하세요.</p><div class="actions"><button type="submit" class="primary">전광판에서 원고 열기</button><button type="button" id="web">GitHub에서 작업</button></div></form></section>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="workspace" hidden><div class="bar"><div><p class="eyebrow">GitHub</p><h2 id="workspace-name"></h2><small id="branch-name"></small></div><button id="disconnect" type="button">연결 해제</button></div>
+<nav id="workflow" class="rowlinks" aria-label="저장소 작업"><a id="web-repo">브랜치 열기 ↗</a><a id="web-prs">검토 요청 ↗</a><a id="web-history">변경 이력 ↗</a></nav>
+<div class="pair"><label>분야 <select id="channel"><option value="culture">문화</option><option value="medical">의료</option></select></label><label id="story-wrap">원고 <select id="story"></select></label></div>
+<nav class="rowlinks" aria-label="GitHub 파일 작업"><a id="web-folder">글 목록 ↗</a><a id="web-new">새 파일 작성 ↗</a><a id="web-edit" hidden>GitHub에서 원고 편집 ↗</a><a id="web-images" hidden>사진 폴더 ↗</a></nav>
+<div id="editing" hidden><label>편집 대상 <select id="kind"></select></label><p id="file-path" class="hint"></p>
+<div id="text-editor" hidden><label id="title-label" hidden>글 제목<input id="title-field" maxlength="500"></label><label id="summary-label" hidden>소개<textarea id="summary-field" rows="3"></textarea></label><label id="body-label">본문<textarea id="draft" rows="16" spellcheck="false"></textarea></label><div class="actions"><button id="save" type="button" class="primary">GitHub에 저장</button><button id="download" type="button">파일 내려받기</button></div></div>
+<div id="visual-editor" hidden></div></div></section>
+</main></body></html>

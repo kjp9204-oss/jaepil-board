@@ -29,7 +29,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .stat p{color:var(--muted);font-size:13px}.stat strong{font-family:"Chakra Petch",sans-serif;font-size:30px;line-height:1.1}
 .tabs{display:flex;gap:6px;padding:0 20px 10px;flex-wrap:wrap}
-.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer;min-height:38px}
+.tabs .blog-nav{display:inline-flex;align-items:center;text-decoration:none}.tabs .blog-nav:focus-visible{outline:2px solid var(--y);outline-offset:2px}.tabs .blog-nav,.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer;min-height:38px}
 .tabs button[aria-pressed="true"]{background:var(--y);border-color:var(--y);color:#111}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;padding:0 20px 24px}
 .list{display:flex;flex-direction:column;gap:8px}
@@ -177,6 +177,7 @@ button.stat:focus-visible,select:focus-visible,.theme:focus-visible,.text-button
   <button data-tab="done" aria-pressed="false">완료 목록<span class="n" id="n-done"></span></button>
   <button data-tab="PNP" aria-pressed="false">PNP·이스포츠<span class="n" id="n-PNP"></span></button>
   <button data-tab="CML" aria-pressed="false">Control My Life<span class="n" id="n-CML"></span></button>
+  <a class="blog-nav" href="blog/">블로그</a>
   <button data-tab="개인" aria-pressed="false">개인<span class="n" id="n-개인"></span></button>
   <button data-tab="sched" aria-pressed="false">일정<span class="n" id="n-sched"></span></button>
   <button data-tab="docs" aria-pressed="false">자료<span class="n" id="n-docs"></span></button>

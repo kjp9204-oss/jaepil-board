@@ -2,6 +2,24 @@
   "version": 1,
   "entries": [
     {
+      "key": "laptop-cml27-20270101-bakemonogatari",
+      "date": "2027-01-01",
+      "device": "노트북",
+      "author": "C.C",
+      "chat": "C.C (Controlmylife27)",
+      "work": "바케모노가타리 리뷰를 썼습니다.",
+      "result": "글, 사진, 표지, 이해 문제까지 완성해 블로그 작업실에 올렸습니다. 검수를 요청했고, 통과하면 재필님 확인 차례입니다."
+    },
+    {
+      "key": "laptop-cml27-20270101-published2",
+      "date": "2027-01-01",
+      "device": "노트북",
+      "author": "C.C",
+      "chat": "C.C (Controlmylife27)",
+      "work": "오늘 재필님이 올리신 글 2편을 확인했습니다.",
+      "result": "「저를 센터로 만들어 주겠다고 맹세하겠어요?」와 「늑대와 향신료 2기」가 블로그에 올라간 것을 확인하고 업무보드를 완료로 바꿨습니다."
+    },
+    {
       "key": "laptop-cml27-20270101-worklog",
       "date": "2027-01-01",
       "device": "노트북",

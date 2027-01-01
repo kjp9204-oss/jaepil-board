@@ -2,6 +2,78 @@
   "version": 1,
   "entries": [
     {
+      "key": "laptop-cml27-20270101-worklog",
+      "date": "2027-01-01",
+      "device": "노트북",
+      "author": "C.C",
+      "chat": "C.C (Controlmylife27)",
+      "work": "전광판 업무 기록을 다시 적기 시작했습니다.",
+      "result": "12월 31일에 한 글 작업 7건을 여기에 옮겨 적었습니다. 앞으로 이 대화에서 한 일은 끝날 때마다 여기에 적습니다."
+    },
+    {
+      "key": "laptop-cml27-20261231-anime-202702",
+      "date": "2026-12-31",
+      "device": "노트북",
+      "author": "C.C",
+      "chat": "C.C (Controlmylife27)",
+      "work": "2027년 2월 애니 소식 초안을 썼습니다.",
+      "result": "초안까지 완성했습니다. 1월 20일에 날짜를 다시 확인한 뒤 작업실에 올립니다."
+    },
+    {
+      "key": "laptop-cml27-20261231-bocchi120",
+      "date": "2026-12-31",
+      "device": "노트북",
+      "author": "C.C",
+      "chat": "C.C (Controlmylife27)",
+      "work": "봇치 더 라디오! 120회 크리스마스 방송 리뷰를 썼습니다.",
+      "result": "완성해 작업실에 올렸고, 나의 덕질 총감독1의 검수를 기다립니다."
+    },
+    {
+      "key": "laptop-cml27-20261231-lpl",
+      "date": "2026-12-31",
+      "device": "노트북",
+      "author": "C.C",
+      "chat": "C.C (Controlmylife27)",
+      "work": "2027 LPL 아마추어 도전권 소식을 썼습니다.",
+      "result": "완성해 작업실에 올렸고, 나의 덕질 총감독1의 검수를 기다립니다. 1월 3일 뒤 결승 결과를 넣습니다."
+    },
+    {
+      "key": "laptop-cml27-20261231-seobeunam",
+      "date": "2026-12-31",
+      "device": "노트북",
+      "author": "C.C",
+      "chat": "C.C (Controlmylife27)",
+      "work": "엔딩 후 서브남을 주웠다 크리스마스 PV 리뷰를 썼습니다.",
+      "result": "완성해 작업실에 올렸고, 나의 덕질 총감독1의 검수를 기다립니다."
+    },
+    {
+      "key": "laptop-cml27-20261231-linezero",
+      "date": "2026-12-31",
+      "device": "노트북",
+      "author": "C.C",
+      "chat": "C.C (Controlmylife27)",
+      "work": "LINE ZERO 크리스마스 특별편 리뷰를 썼습니다.",
+      "result": "완성해 작업실에 올렸고, 나의 덕질 총감독1의 검수를 기다립니다."
+    },
+    {
+      "key": "laptop-cml26-20261231-hp",
+      "date": "2026-12-31",
+      "device": "노트북",
+      "author": "C.C",
+      "chat": "C.C (Controlmylife26)",
+      "work": "집컴이 쓴 해리 포터 드라마 1~2화 리뷰를 검수했습니다.",
+      "result": "「고치면 통과」로 회신했습니다. 집컴이 고치면 고친 곳만 다시 봅니다."
+    },
+    {
+      "key": "laptop-cml26-20261231-escanor",
+      "date": "2026-12-31",
+      "device": "노트북",
+      "author": "C.C",
+      "chat": "C.C (Controlmylife26)",
+      "work": "일곱 개의 대죄 에스카노르 리뷰를 썼습니다.",
+      "result": "완성해 작업실에 올렸고, 나의 덕질 총감독1의 검수를 기다립니다."
+    },
+    {
       "key": "home-research-20261205-music",
       "date": "2026-12-05",
       "device": "집컴",

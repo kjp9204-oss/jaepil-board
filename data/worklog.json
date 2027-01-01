@@ -2,6 +2,15 @@
   "version": 1,
   "entries": [
     {
+      "key": "laptop-cml27-20270102-hp-r04-fix",
+      "date": "2027-01-02",
+      "device": "노트북",
+      "author": "C.C",
+      "chat": "C.C (Controlmylife27)",
+      "work": "해리 포터 리뷰 확인 결과를 바로잡았습니다.",
+      "result": "바로 앞 기록에 통과라고 적었지만, 공식 해설과 다시 맞춰 보니 사실과 다른 문장이 두 곳 있었습니다. 집컴 C.C가 그 두 문장을 고치면 통과이고, 그다음이 재필님 확인과 발행 차례입니다."
+    },
+    {
       "key": "laptop-cml27-20270102-hp-r04-check",
       "date": "2027-01-02",
       "device": "노트북",
